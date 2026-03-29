@@ -1,0 +1,10 @@
+### Changes will apply automatically. ###
+#-------------------------------
+[WATERSTONE]
+BattleUse = OnPokemon
+#-------------------------------
+[RARECANDY]
+BattleUse = OnPokemon
+#-------------------------------
+[LINKINGCORD]
+BattleUse = OnPokemon

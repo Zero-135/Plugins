@@ -1,0 +1,18 @@
+#-------------------------------
+[PIKACHUCATALOG]
+Name = Catálogo Pikachu
+NamePlural = Catálogos Pikachu
+Pocket = 8
+Price = 0
+FieldUse = OnPokemon
+Flags = KeyItem
+Description = Un catálogo especial que permite a Pikachu cambiar su disfraz, cambiando su estilo a voluntad.
+#-------------------------------
+[SCISSORS]
+Name = Tijera
+NamePlural = Tijeras
+Pocket = 8
+Price = 0
+FieldUse = OnPokemon
+Flags = KeyItem
+Description = Un par de tijeras especiales que permiten a Furfrou cambiar su corte, alterando su estilo sin afectar su poder.

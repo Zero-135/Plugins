@@ -13,20 +13,20 @@ class Battle::Battler
   alias paldea_pbInitEffects pbInitEffects
   def pbInitEffects(batonPass)
     paldea_pbInitEffects(batonPass)
-    @effects[PBEffects::AllySwitch]      = false
+    # @effects[PBEffects::AllySwitch]      = false
     # @effects[PBEffects::BoosterEnergy]   = false
     # @effects[PBEffects::BurningBulwark]  = false
-    @effects[PBEffects::Commander]       = nil
+    # @effects[PBEffects::Commander]       = nil
     @effects[PBEffects::CudChew]         = 0
     # @effects[PBEffects::DoubleShock]     = false
-    @effects[PBEffects::GlaiveRush]      = 0
+    # @effects[PBEffects::GlaiveRush]      = 0
     @effects[PBEffects::ParadoxStat]     = nil
     @effects[PBEffects::OneUseAbility]   = nil
     # @effects[PBEffects::SaltCure]        = false
     @effects[PBEffects::Splinters]       = 0
     @effects[PBEffects::SplintersType]   = nil
     # @effects[PBEffects::SilkTrap]        = false
-    @effects[PBEffects::SuccessiveMove]  = nil
+    # @effects[PBEffects::SuccessiveMove]  = nil
     @effects[PBEffects::SupremeOverlord] = 0
     @effects[PBEffects::Syrupy]          = 0
     @effects[PBEffects::SyrupyUser]      = -1
@@ -40,17 +40,17 @@ class Battle::Battler
     @legendPlateType = nil
   end
   
-  def ability_triggered?
-    return @battle.pbAbilityTriggered?(self)
-  end
+  # def ability_triggered?
+  #   return @battle.pbAbilityTriggered?(self)
+  # end
   
-  def num_times_hit
-    return @battle.pbRageHitCount(self)
-  end
+  # def num_times_hit
+  #   return @battle.pbRageHitCount(self)
+  # end
   
-  def num_fainted_allies
-    return @battle.pbFaintedAllyCount(self)
-  end
+  # def num_fainted_allies
+  #   return @battle.pbFaintedAllyCount(self)
+  # end
 
 
   ##############################################################################
@@ -128,30 +128,30 @@ class Battle::Battler
   #-----------------------------------------------------------------------------
   # Aliased for Opportunist and Mirror Herb checks.
   #-----------------------------------------------------------------------------
-  alias paldea_pbRaiseStatStage pbRaiseStatStage
-  def pbRaiseStatStage(*args)
-    ret = paldea_pbRaiseStatStage(*args)
-    if ret && !@mirrorHerbUsed && !(hasActiveAbility?(:CONTRARY) && !args[4] && !@battle.moldBreaker)
-      addSideStatUps(args[0], args[1])
-    end
-    return ret
-  end
+  # alias paldea_pbRaiseStatStage pbRaiseStatStage
+  # def pbRaiseStatStage(*args)
+  #   ret = paldea_pbRaiseStatStage(*args)
+  #   if ret && !@mirrorHerbUsed && !(hasActiveAbility?(:CONTRARY) && !args[4] && !@battle.moldBreaker)
+  #     addSideStatUps(args[0], args[1])
+  #   end
+  #   return ret
+  # end
   
-  alias paldea_pbRaiseStatStageByCause pbRaiseStatStageByCause
-  def pbRaiseStatStageByCause(*args)
-    ret = paldea_pbRaiseStatStageByCause(*args)
-    if ret && !@mirrorHerbUsed && !(hasActiveAbility?(:CONTRARY) && !args[5] && !@battle.moldBreaker)
-      addSideStatUps(args[0], args[1]) 
-    end
-    return ret
-  end
+  # alias paldea_pbRaiseStatStageByCause pbRaiseStatStageByCause
+  # def pbRaiseStatStageByCause(*args)
+  #   ret = paldea_pbRaiseStatStageByCause(*args)
+  #   if ret && !@mirrorHerbUsed && !(hasActiveAbility?(:CONTRARY) && !args[5] && !@battle.moldBreaker)
+  #     addSideStatUps(args[0], args[1]) 
+  #   end
+  #   return ret
+  # end
   
-  alias paldea_pbRaiseStatStageByAbility pbRaiseStatStageByAbility
-  def pbRaiseStatStageByAbility(*args)
-    ret = paldea_pbRaiseStatStageByAbility(*args)
-    pbMirrorStatUpsOpposing
-    return ret
-  end
+  # alias paldea_pbRaiseStatStageByAbility pbRaiseStatStageByAbility
+  # def pbRaiseStatStageByAbility(*args)
+  #   ret = paldea_pbRaiseStatStageByAbility(*args)
+  #   pbMirrorStatUpsOpposing
+  #   return ret
+  # end
   
   #-----------------------------------------------------------------------------
   # Used for triggering and consuming Mirror Herb.
@@ -168,29 +168,29 @@ class Battle::Battler
   #-----------------------------------------------------------------------------
   # General proc for Opportunist and Mirror Herb.
   #-----------------------------------------------------------------------------
-  def pbMirrorStatUpsOpposing
-    statUps = @battle.sideStatUps[self.idxOwnSide]
-    return if fainted? || statUps.empty?
-    @battle.allOtherSideBattlers(@index).each do |b|
-      next if !b || b.fainted?
-      if b.abilityActive?
-        Battle::AbilityEffects.triggerOnOpposingStatGain(b.ability, b, @battle, statUps)
-      end
-      if b.itemActive?
-        b.pbItemOpposingStatGainCheck(statUps)
-      end
-    end
-    statUps.clear
-  end
+  # def pbMirrorStatUpsOpposing
+  #   statUps = @battle.sideStatUps[self.idxOwnSide]
+  #   return if fainted? || statUps.empty?
+  #   @battle.allOtherSideBattlers(@index).each do |b|
+  #     next if !b || b.fainted?
+  #     if b.abilityActive?
+  #       Battle::AbilityEffects.triggerOnOpposingStatGain(b.ability, b, @battle, statUps)
+  #     end
+  #     if b.itemActive?
+  #       b.pbItemOpposingStatGainCheck(statUps)
+  #     end
+  #   end
+  #   statUps.clear
+  # end
   
   #-----------------------------------------------------------------------------
   # Used to tally up the amount of stats raised on each side.
   #-----------------------------------------------------------------------------
-  def addSideStatUps(stat, increment)
-    statUps = @battle.sideStatUps[self.idxOwnSide]
-    statUps[stat] = 0 if !statUps[stat]
-    statUps[stat] += increment
-  end
+  # def addSideStatUps(stat, increment)
+  #   statUps = @battle.sideStatUps[self.idxOwnSide]
+  #   statUps[stat] = 0 if !statUps[stat]
+  #   statUps[stat] += increment
+  # end
   
 
   ##############################################################################
@@ -295,9 +295,9 @@ class Battle::Battler
   #Empieza por aca
   def pbContinualAbilityChecks(onSwitchIn = false)
     @battle.pbEndPrimordialWeather
-    if hasActiveAbility?(:COMMANDER)
-      Battle::AbilityEffects.triggerOnSwitchIn(self.ability, self, @battle)
-    end
+    # if hasActiveAbility?(:COMMANDER)
+    #   Battle::AbilityEffects.triggerOnSwitchIn(self.ability, self, @battle)
+    # end
     @proteanTrigger = false
     plateType = pbGetJudgmentType(@legendPlateType)
     @legendPlateType = plateType
@@ -324,7 +324,7 @@ class Battle::Battler
         end
       end
     end
-    pbMirrorStatUpsOpposing
+    # pbMirrorStatUpsOpposing
   end
   
   #-----------------------------------------------------------------------------
@@ -357,24 +357,24 @@ class Battle::Battler
   #-----------------------------------------------------------------------------
   # Commander utilities.
   #-----------------------------------------------------------------------------
-  def isCommander?
-    commander = @effects[PBEffects::Commander]
-    return commander && commander.length == 1
-  end
+  # def isCommander?
+  #   commander = @effects[PBEffects::Commander]
+  #   return commander && commander.length == 1
+  # end
   
-  def isCommanderHost?
-    commander = @effects[PBEffects::Commander]
-    return commander && commander.length == 2
-  end  
+  # def isCommanderHost?
+  #   commander = @effects[PBEffects::Commander]
+  #   return commander && commander.length == 2
+  # end  
   
   #-----------------------------------------------------------------------------
   # Aliased to prevent Pokemon under the effects of Commander from switching.
   #-----------------------------------------------------------------------------
-  alias paldea_trappedInBattle? trappedInBattle?
-  def trappedInBattle?
-    return true if @effects[PBEffects::Commander]
-    return paldea_trappedInBattle?
-  end
+  # alias paldea_trappedInBattle? trappedInBattle?
+  # def trappedInBattle?
+  #   return true if @effects[PBEffects::Commander]
+  #   return paldea_trappedInBattle?
+  # end
   
   #-----------------------------------------------------------------------------
   # -Aliased to end the effects of Commander when one of the pair faints
@@ -398,7 +398,7 @@ class Battle::Battler
     end
     isFainted = @fainted
     paldea_pbFaint(showMessage)
-    @battle.pbAddFaintedAlly(self) if !isFainted && @fainted
+    # @battle.pbAddFaintedAlly(self) if !isFainted && @fainted
     if commanderIdx
       @battle.pbDisplay(commanderMsg)
       commander = @battle.battlers[commanderIdx]
@@ -495,9 +495,9 @@ class Battle::Battler
   alias paldea_pbEffectsOnMakingHit pbEffectsOnMakingHit
   def pbEffectsOnMakingHit(move, user, target)
     paldea_pbEffectsOnMakingHit(move, user, target)
-    if target.damageState.calcDamage > 0 && !target.damageState.substitute
-      @battle.pbAddRageHit(target)
-    end
+    # if target.damageState.calcDamage > 0 && !target.damageState.substitute
+    #   @battle.pbAddRageHit(target)
+    # end
     if user.pbOwnedByPlayer? && !user.fainted? && move.recoilMove?
       recoil = (defined?(move.pbRecoilDamage(user, target))) ? move.pbRecoilDamage(user, target) : 0
       user.pokemon.recoil_evolution(recoil)
@@ -507,28 +507,28 @@ class Battle::Battler
   #-----------------------------------------------------------------------------
   # Aliased to copy the number of hits taken by the target when transforming.
   #-----------------------------------------------------------------------------
-  alias paldea_pbTransform pbTransform
-  def pbTransform(target)
-    paldea_pbTransform(target)
-    rage_counter = @battle.rage_hit_count[@index & 1][@pokemonIndex]
-    rage_counter = @battle.pbRageHitCount(target)
-  end
+  # alias paldea_pbTransform pbTransform
+  # def pbTransform(target)
+  #   paldea_pbTransform(target)
+  #   rage_counter = @battle.rage_hit_count[@index & 1][@pokemonIndex]
+  #   rage_counter = @battle.pbRageHitCount(target)
+  # end
   
   #-----------------------------------------------------------------------------
   # Aliased so Gigaton Hammer/Blood Moon can't be selected consecutively.
   #-----------------------------------------------------------------------------
-  alias paldea_pbCanChooseMove? pbCanChooseMove?
-  def pbCanChooseMove?(move, commandPhase, showMessages = true, specialUsage = false)
-    if !@effects[PBEffects::Instructed] && @lastMoveUsed == move.id &&
-	    @effects[PBEffects::SuccessiveMove] == move.id
-      if showMessages
-        msg = _INTL("{1} can't be used twice in a row!", move.name)
-        (commandPhase) ? @battle.pbDisplayPaused(msg) : @battle.pbDisplay(msg)
-      end
-      return false
-    end
-    return paldea_pbCanChooseMove?(move, commandPhase, showMessages, specialUsage)
-  end
+  # alias paldea_pbCanChooseMove? pbCanChooseMove?
+  # def pbCanChooseMove?(move, commandPhase, showMessages = true, specialUsage = false)
+  #   if !@effects[PBEffects::Instructed] && @lastMoveUsed == move.id &&
+	#     @effects[PBEffects::SuccessiveMove] == move.id
+  #     if showMessages
+  #       msg = _INTL("{1} can't be used twice in a row!", move.name)
+  #       (commandPhase) ? @battle.pbDisplayPaused(msg) : @battle.pbDisplay(msg)
+  #     end
+  #     return false
+  #   end
+  #   return paldea_pbCanChooseMove?(move, commandPhase, showMessages, specialUsage)
+  # end
   
   #-----------------------------------------------------------------------------
   # -Aliased to add Silk Trap to move success check.

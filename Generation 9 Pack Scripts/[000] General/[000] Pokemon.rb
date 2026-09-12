@@ -546,14 +546,14 @@ MultipleForms.register(:HOOPA, {
 #-------------------------------------------------------------------------------
 # Basculegion - Gender forms.
 #-------------------------------------------------------------------------------
-# MultipleForms.register(:BASCULEGION, {
-#   "getForm" => proc { |pkmn|
-#     next pkmn.gender
-#   },
-#   "getFormOnCreation" => proc { |pkmn|
-#     next pkmn.gender
-#   }
-# })
+MultipleForms.register(:BASCULEGION, {
+  "getForm" => proc { |pkmn|
+    next pkmn.gender
+  },
+  "getFormOnCreation" => proc { |pkmn|
+    next pkmn.gender
+  }
+})
 
 #-------------------------------------------------------------------------------
 # Oinkologne - Gender forms.

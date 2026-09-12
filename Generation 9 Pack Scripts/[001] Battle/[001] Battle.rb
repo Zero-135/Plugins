@@ -6,93 +6,93 @@
 
 
 class Battle
-  attr_accessor :abils_triggered # Used to track any once-per-battle ability triggers for each Pokemon.
-  attr_accessor :rage_hit_count  # Used to track the number of hits that have been taken for Rage Fist.
-  attr_accessor :fainted_count   # Used to track the number of fainted battlers for Last Respects/Supreme Overlord.
-  attr_accessor :sideStatUps     # Used to tally up the number of stat boosts to mirror with Opportunist/Mirror Herb.
+  # attr_accessor :abils_triggered # Used to track any once-per-battle ability triggers for each Pokemon.
+  # attr_accessor :rage_hit_count  # Used to track the number of hits that have been taken for Rage Fist.
+  # attr_accessor :fainted_count   # Used to track the number of fainted battlers for Last Respects/Supreme Overlord.
+  # attr_accessor :sideStatUps     # Used to tally up the number of stat boosts to mirror with Opportunist/Mirror Herb.
 
   #-----------------------------------------------------------------------------
   # Initializes new battle properties.
   #-----------------------------------------------------------------------------
-  alias paldean_initialize initialize
-  def initialize(scene, p1, p2, player, opponent)
-    paldean_initialize(scene, p1, p2, player, opponent)
-    @abils_triggered = [Array.new(@party1.length, false), Array.new(@party2.length, false)]
-    @rage_hit_count  = [Array.new(@party1.length, 0), Array.new(@party2.length, 0)]
-    @fainted_count   = [0, 0]
-    @sideStatUps     = [{}, {}]
-  end
+  # alias paldean_initialize initialize
+  # def initialize(scene, p1, p2, player, opponent)
+  #   paldean_initialize(scene, p1, p2, player, opponent)
+    # @abils_triggered = [Array.new(@party1.length, false), Array.new(@party2.length, false)]
+    # @rage_hit_count  = [Array.new(@party1.length, 0), Array.new(@party2.length, 0)]
+    # @fainted_count   = [0, 0]
+    # @sideStatUps     = [{}, {}]
+  # end
   
   #-----------------------------------------------------------------------------
   # Various utilities.
   #-----------------------------------------------------------------------------
-  def pbAbilityTriggered?(battler)
-    return @abils_triggered[battler.index & 1][battler.pokemonIndex]
-  end
+  # def pbAbilityTriggered?(battler)
+  #   return @abils_triggered[battler.index & 1][battler.pokemonIndex]
+  # end
   
-  def pbSetAbilityTrigger(battler, value = true)
-    @abils_triggered[battler.index & 1][battler.pokemonIndex] = value
-  end
+  # def pbSetAbilityTrigger(battler, value = true)
+  #   @abils_triggered[battler.index & 1][battler.pokemonIndex] = value
+  # end
   
-  def pbAddRageHit(battler, value = 1)
-    @rage_hit_count[battler.index & 1][battler.pokemonIndex] += value
-  end
+  # def pbAddRageHit(battler, value = 1)
+  #   @rage_hit_count[battler.index & 1][battler.pokemonIndex] += value
+  # end
   
-  def pbRageHitCount(battler)
-    return @rage_hit_count[battler.index & 1][battler.pokemonIndex]
-  end
+  # def pbRageHitCount(battler)
+  #   return @rage_hit_count[battler.index & 1][battler.pokemonIndex]
+  # end
   
-  def pbAddFaintedAlly(idxBattler)
-    idxBattler = idxBattler.index if idxBattler.respond_to?("index")
-    @fainted_count[idxBattler & 1] += 1 if @fainted_count[idxBattler & 1] < 100
-  end
+  # def pbAddFaintedAlly(idxBattler)
+  #   idxBattler = idxBattler.index if idxBattler.respond_to?("index")
+  #   @fainted_count[idxBattler & 1] += 1 if @fainted_count[idxBattler & 1] < 100
+  # end
   
-  def pbFaintedAllyCount(idxBattler)
-    idxBattler = idxBattler.index if idxBattler.respond_to?("index")
-    return @fainted_count[idxBattler & 1]
-  end
+  # def pbFaintedAllyCount(idxBattler)
+  #   idxBattler = idxBattler.index if idxBattler.respond_to?("index")
+  #   return @fainted_count[idxBattler & 1]
+  # end
   
   #-----------------------------------------------------------------------------
   # Aliased to skip Tatsugiri's commands while in Dondozo's mouth.
   #-----------------------------------------------------------------------------
-  alias paldea_pbCanShowCommands? pbCanShowCommands?
-  def pbCanShowCommands?(idxBattler)
-    return false if @battlers[idxBattler].isCommander?
-    return paldea_pbCanShowCommands?(idxBattler)
-  end
+  # alias paldea_pbCanShowCommands? pbCanShowCommands?
+  # def pbCanShowCommands?(idxBattler)
+  #   return false if @battlers[idxBattler].isCommander?
+  #   return paldea_pbCanShowCommands?(idxBattler)
+  # end
   
   #-----------------------------------------------------------------------------
   # Aliased to ensure Pokemon affected by Commander cannot switch out for any reason.
   #-----------------------------------------------------------------------------
-  alias paldea_pbCanSwitch? pbCanSwitch?
-  def pbCanSwitch?(idxBattler, idxParty = -1, partyScene = nil)
-    ret = paldea_pbCanSwitch?(idxBattler, idxParty, partyScene)
-    if ret && @battlers[idxBattler].effects[PBEffects::Commander]
-      partyScene&.pbDisplay(_INTL("¡{1} no puede ser cambiado!", @battlers[idxBattler].pbThis))
-      return false
-    end
-    return ret
-  end
+  # alias paldea_pbCanSwitch? pbCanSwitch?
+  # def pbCanSwitch?(idxBattler, idxParty = -1, partyScene = nil)
+  #   ret = paldea_pbCanSwitch?(idxBattler, idxParty, partyScene)
+  #   if ret && @battlers[idxBattler].effects[PBEffects::Commander]
+  #     partyScene&.pbDisplay(_INTL("¡{1} no puede ser cambiado!", @battlers[idxBattler].pbThis))
+  #     return false
+  #   end
+  #   return ret
+  # end
 
   #-----------------------------------------------------------------------------
   # Aliased to ensure Pokemon affected by Commander cannot shift positions.
   #-----------------------------------------------------------------------------
-  alias paldea_pbCanShift? pbCanShift?
-  def pbCanShift?(idxBattler)
-    ret = paldea_pbCanShift?(idxBattler)
-    if ret
-      idxOther = -1
-      case pbSideSize(idxBattler)
-      when 2
-        idxOther = (idxBattler + 2) % 4
-      when 3
-        idxOther = (idxBattler.even?) ? 2 : 3
-      end
-      return false if @battlers[idxBattler].effects[PBEffects::Commander] || 
-                      @battlers[idxOther].effects[PBEffects::Commander]
-    end
-    return ret
-  end
+  # alias paldea_pbCanShift? pbCanShift?
+  # def pbCanShift?(idxBattler)
+  #   ret = paldea_pbCanShift?(idxBattler)
+  #   if ret
+  #     idxOther = -1
+  #     case pbSideSize(idxBattler)
+  #     when 2
+  #       idxOther = (idxBattler + 2) % 4
+  #     when 3
+  #       idxOther = (idxBattler.even?) ? 2 : 3
+  #     end
+  #     return false if @battlers[idxBattler].effects[PBEffects::Commander] || 
+  #                     @battlers[idxOther].effects[PBEffects::Commander]
+  #   end
+  #   return ret
+  # end
 
   #-----------------------------------------------------------------------------
   # Counts down the remaining turns of the Splinter effect until its reset.
@@ -152,19 +152,19 @@ class Battle
   #-----------------------------------------------------------------------------
   # Resets various effects at the end of round.
   #-----------------------------------------------------------------------------
-  alias paldea_pbEndOfRoundPhase pbEndOfRoundPhase
-  def pbEndOfRoundPhase
-    paldea_pbEndOfRoundPhase
-    allBattlers(true).each_with_index do |battler, i|
-      battler.effects[PBEffects::AllySwitch]     = false
-      # battler.effects[PBEffects::BurningBulwark] = false
-      # battler.effects[PBEffects::SilkTrap]       = false
-      # if Settings::MECHANICS_GENERATION >= 9
-      #   battler.effects[PBEffects::Charge]   += 1 if battler.effects[PBEffects::Charge]     > 0
-      # end
-      battler.effects[PBEffects::GlaiveRush] -= 1 if battler.effects[PBEffects::GlaiveRush] > 0
-    end
-  end
+  # alias paldea_pbEndOfRoundPhase pbEndOfRoundPhase
+  # def pbEndOfRoundPhase
+  #   paldea_pbEndOfRoundPhase
+  #   allBattlers(true).each_with_index do |battler, i|
+  #     battler.effects[PBEffects::AllySwitch]     = false
+  #     battler.effects[PBEffects::BurningBulwark] = false
+  #     battler.effects[PBEffects::SilkTrap]       = false
+  #     if Settings::MECHANICS_GENERATION >= 9
+  #       battler.effects[PBEffects::Charge]   += 1 if battler.effects[PBEffects::Charge]     > 0
+  #     end
+  #     battler.effects[PBEffects::GlaiveRush] -= 1 if battler.effects[PBEffects::GlaiveRush] > 0
+  #   end
+  # end
   
   #-----------------------------------------------------------------------------
   # Adds counter for Bisharp -> Kingambit evolution method.
@@ -182,24 +182,24 @@ class Battle
   #-----------------------------------------------------------------------------
   # Used to revive a party Pokemon with Revival Blessing.
   #-----------------------------------------------------------------------------
-  def pbReviveInParty(idxBattler, canCancel = false)
-    party_index = -1
-    if pbOwnedByPlayer?(idxBattler)
-      @scene.pbPartyScreen(idxBattler, canCancel, 2) { |idxParty, partyScene|
-        party_index = idxParty
-        next true
-      }
-    else
-      party_index = @battleAI.choose_best_revive_pokemon(idxBattler, pbParty(idxBattler))
-    end
-    return if party_index < 0
-    party = pbParty(idxBattler)
-    pkmn = party[party_index]
-    pkmn.hp = [1, (pkmn.totalhp / 2).floor].max
-    pkmn.heal_status
-    displayname = (pbOwnedByPlayer?(idxBattler)) ? pkmn.name : _INTL("The opposing {1}", pkmn.name)
-    pbDisplay(_INTL("{1} was revived and is ready to fight again!", displayname))
-  end
+  # def pbReviveInParty(idxBattler, canCancel = false)
+  #   party_index = -1
+  #   if pbOwnedByPlayer?(idxBattler)
+  #     @scene.pbPartyScreen(idxBattler, canCancel, 2) { |idxParty, partyScene|
+  #       party_index = idxParty
+  #       next true
+  #     }
+  #   else
+  #     party_index = @battleAI.choose_best_revive_pokemon(idxBattler, pbParty(idxBattler))
+  #   end
+  #   return if party_index < 0
+  #   party = pbParty(idxBattler)
+  #   pkmn = party[party_index]
+  #   pkmn.hp = [1, (pkmn.totalhp / 2).floor].max
+  #   pkmn.heal_status
+  #   displayname = (pbOwnedByPlayer?(idxBattler)) ? pkmn.name : _INTL("The opposing {1}", pkmn.name)
+  #   pbDisplay(_INTL("{1} was revived and is ready to fight again!", displayname))
+  # end
 end
 
 
@@ -235,18 +235,18 @@ class Battle::Move
   #-----------------------------------------------------------------------------
   # Aliased to add Tera Shell effect.
   #-----------------------------------------------------------------------------  
-  alias paldea_pbCalcTypeMod pbCalcTypeMod
-  def pbCalcTypeMod(moveType, user, target)
-    ret = Effectiveness::NORMAL_EFFECTIVE_MULTIPLIER
-    return ret if !moveType
-    return ret if moveType == :GROUND && target.pbHasType?(:FLYING) && target.hasActiveItem?(:IRONBALL)
-    ret = paldea_pbCalcTypeMod(moveType, user, target)
-    if target.abilityActive?
-      ret = Battle::AbilityEffects.triggerModifyTypeEffectiveness(
-	    target.ability, user, target, self, @battle, ret)
-    end
-    return ret
-  end
+  # alias paldea_pbCalcTypeMod pbCalcTypeMod
+  # def pbCalcTypeMod(moveType, user, target)
+  #   ret = Effectiveness::NORMAL_EFFECTIVE_MULTIPLIER
+  #   return ret if !moveType
+  #   return ret if moveType == :GROUND && target.pbHasType?(:FLYING) && target.hasActiveItem?(:IRONBALL)
+  #   ret = paldea_pbCalcTypeMod(moveType, user, target)
+  #   if target.abilityActive?
+  #     ret = Battle::AbilityEffects.triggerModifyTypeEffectiveness(
+	#     target.ability, user, target, self, @battle, ret)
+  #   end
+  #   return ret
+  # end
 
   #-----------------------------------------------------------------------------
   # Aliased to add type displays for certain moves that change type.
@@ -267,14 +267,14 @@ class Battle::Move
   # -Aliased to reset various checks upon using a move.
   # -Adds counter for Primeape -> Annihilape evolution method (and others).
   #-----------------------------------------------------------------------------
-  alias paldea_pbChangeUsageCounters pbChangeUsageCounters
-  def pbChangeUsageCounters(user, specialUsage)
-    paldea_pbChangeUsageCounters(user, specialUsage)
-    user.proteanTrigger = true
-    user.effects[PBEffects::GlaiveRush] = 0
-    user.effects[PBEffects::SuccessiveMove] = nil if user.effects[PBEffects::SuccessiveMove] != @id
-    # user.pokemon.move_count_evolution(@id) if user.pbOwnedByPlayer?
-  end
+  # alias paldea_pbChangeUsageCounters pbChangeUsageCounters
+  # def pbChangeUsageCounters(user, specialUsage)
+  #   paldea_pbChangeUsageCounters(user, specialUsage)
+  #   user.proteanTrigger = true
+  #   user.effects[PBEffects::GlaiveRush] = 0
+  #   user.effects[PBEffects::SuccessiveMove] = nil if user.effects[PBEffects::SuccessiveMove] != @id
+  #   user.pokemon.move_count_evolution(@id) if user.pbOwnedByPlayer?
+  # end
   
   #-----------------------------------------------------------------------------
   # Adds Punching Glove effect to prevent contact for punching moves.
@@ -313,12 +313,12 @@ class Battle::Move
   # -Moves on Pokemon who's Commander ability is currently active always miss.
   # -Moves on Pokemon who are under the negative effects of Glaive Rush always hit.
   #-----------------------------------------------------------------------------
-  alias paldea_pbAccuracyCheck pbAccuracyCheck
-  def pbAccuracyCheck(user, target)
-    return false if target.isCommander?
-    return true if target.effects[PBEffects::GlaiveRush] > 0
-    return paldea_pbAccuracyCheck(user, target)
-  end
+  # alias paldea_pbAccuracyCheck pbAccuracyCheck
+  # def pbAccuracyCheck(user, target)
+  #   return false if target.isCommander?
+  #   return true if target.effects[PBEffects::GlaiveRush] > 0
+  #   return paldea_pbAccuracyCheck(user, target)
+  # end
   
   #-----------------------------------------------------------------------------
   # Aliased to add a variety of new effects that affect damage calculation.
@@ -367,7 +367,7 @@ class Battle::Move
       multipliers[:final_damage_multiplier] *= 4 / 3.0
     end
     # Glaive Rush
-    multipliers[:final_damage_multiplier] *= 2 if target.effects[PBEffects::GlaiveRush] > 0
+    # multipliers[:final_damage_multiplier] *= 2 if target.effects[PBEffects::GlaiveRush] > 0
     paldea_pbCalcDamageMultipliers(user, target, numTargets, type, baseDmg, multipliers)
   end
 end
@@ -380,7 +380,7 @@ end
 ################################################################################
 
 
-class Battle::Scene
+# class Battle::Scene
   #-----------------------------------------------------------------------------
   # Overwritten to allow for selection of a target for Revival Blessing.
   #-----------------------------------------------------------------------------
@@ -434,14 +434,14 @@ class Battle::Scene
   #-----------------------------------------------------------------------------
   # Aliased to keep Tatsugiri's sprite hidden during Commander.
   #-----------------------------------------------------------------------------
-  alias paldea_pbCommonAnimation pbCommonAnimation
-  def pbCommonAnimation(animName, user = nil, target = nil)
-    return if user && user.isCommander?
-    target = target[0] if target.is_a?(Array)
-    return if target && target.isCommander?
-    paldea_pbCommonAnimation(animName, user, target)  
-  end
-end
+  # alias paldea_pbCommonAnimation pbCommonAnimation
+  # def pbCommonAnimation(animName, user = nil, target = nil)
+  #   return if user && user.isCommander?
+  #   target = target[0] if target.is_a?(Array)
+  #   return if target && target.isCommander?
+  #   paldea_pbCommonAnimation(animName, user, target)  
+  # end
+# end
 
 ################################################################################
 # 

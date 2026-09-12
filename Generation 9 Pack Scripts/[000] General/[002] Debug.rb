@@ -9,26 +9,26 @@
 # Allows you to set the status count for a Pokemon's Drowsy status in the party.
 #-------------------------------------------------------------------------------
 MenuHandlers.add(:pokemon_debug_menu, :set_status, {
-  "name"   => _INTL("Set status"),
+  "name"   => _INTL("Definir estado"),
   "parent" => :hp_status_menu,
   "effect" => proc { |pkmn, pkmnid, heldpoke, settingUpBattle, screen|
     if pkmn.egg?
-      screen.pbDisplay(_INTL("{1} is an egg.", pkmn.name))
+      screen.pbDisplay(_INTL("{1} es un Huevo.", pkmn.name))
     elsif pkmn.hp <= 0
-      screen.pbDisplay(_INTL("{1} is fainted, can't change status.", pkmn.name))
+      screen.pbDisplay(_INTL("{1} está debilitado, no se puede cambiar el estado.", pkmn.name))
     else
       cmd = 0
-      commands = [_INTL("[Cure]")]
+      commands = [_INTL("[Curado]")]
       ids = [:NONE]
       GameData::Status.each do |s|
         next if s.id == :NONE
-        commands.push(_INTL("Set {1}", s.name))
+        commands.push(_INTL("Definir {1}", s.name))
         ids.push(s.id)
       end
       loop do
-        msg = _INTL("Current status: {1}", GameData::Status.get(pkmn.status).name)
-        if pkmn.status == :SLEEP
-          msg = _INTL("Current status: {1} (turns: {2})",
+        msg = _INTL("Estado actual: {1}", GameData::Status.get(pkmn.status).name)
+        if [:SLEEP, :DROWSY].include?(pkmn.status)
+          msg = _INTL("Estado actual: {1} (turnos: {2})",
                       GameData::Status.get(pkmn.status).name, pkmn.statusCount)
         end
         cmd = screen.pbShowCommands(msg, commands, cmd)
@@ -40,13 +40,13 @@ MenuHandlers.add(:pokemon_debug_menu, :set_status, {
         else
           count = 0
           cancel = false
-          if [:SLEEP, :DROWSY].include?(ids[cmd]) 
+          if [:SLEEP, :DROWSY].include?(ids[cmd])
             params = ChooseNumberParams.new
             params.setRange(0, 9)
             params.setDefaultValue(3)
-			status = (ids[cmd] == :SLEEP) ? "sleep" : "drowsy"
+            status = (ids[cmd] == :SLEEP) ? "sueño" : "somnolencia"
             count = pbMessageChooseNumber(
-              _INTL("Set the Pokémon's #{status} count."), params
+              _INTL("Elige los contadores de #{status} del Pokemon."), params
             ) { screen.pbUpdate }
             cancel = true if count <= 0
           end
@@ -66,34 +66,34 @@ MenuHandlers.add(:pokemon_debug_menu, :set_status, {
 # Allows you to set the status count for a Pokemon's Drowsy status in battle.
 #-------------------------------------------------------------------------------
 MenuHandlers.add(:battle_pokemon_debug_menu, :set_status, {
-  "name"   => _INTL("Set status"),
+  "name"   => _INTL("Definir estado"),
   "parent" => :hp_status_menu,
   "usage"  => :both,
   "effect" => proc { |pkmn, battler, battle|
     if pkmn.egg?
-      pbMessage("\\ts[]" + _INTL("{1} is an egg.", pkmn.name))
+      pbMessage("\\ts[]" + _INTL("{1} es un Huevo.", pkmn.name))
       next
     elsif pkmn.hp <= 0
-      pbMessage("\\ts[]" + _INTL("{1} is fainted, can't change status.", pkmn.name))
+      pbMessage("\\ts[]" + _INTL("{1} está debilitado, no se puede cambiar su estado.", pkmn.name))
       next
     end
     cmd = 0
-    commands = [_INTL("[Cure]")]
+    commands = [_INTL("[Curado]")]
     ids = [:NONE]
     GameData::Status.each do |s|
       next if s.id == :NONE
-      commands.push(_INTL("Set {1}", s.name))
+      commands.push(_INTL("Definir {1}", s.name))
       ids.push(s.id)
     end
     loop do
-      msg = _INTL("Current status: {1}", GameData::Status.get(pkmn.status).name)
+      msg = _INTL("Estado actual: {1}", GameData::Status.get(pkmn.status).name)
       if pkmn.status == :SLEEP
-        msg += " " + _INTL("(turns: {1})", pkmn.statusCount)
+        msg += " " + _INTL("(turnos: {1})", pkmn.statusCount)
       elsif pkmn.status == :POISON && pkmn.statusCount > 0
         if battler
-          msg += " " + _INTL("(toxic, count: {1})", battler.effects[PBEffects::Toxic])
+          msg += " " + _INTL("(tóxico, contador: {1})", battler.effects[PBEffects::Toxic])
         else
-          msg += " " + _INTL("(toxic)")
+          msg += " " + _INTL("(tóxico)")
         end
       end
       cmd = pbMessage("\\ts[]" + msg, commands, -1, nil, cmd)
@@ -113,19 +113,19 @@ MenuHandlers.add(:battle_pokemon_debug_menu, :set_status, {
           params.setRange(0, 99)
           params.setDefaultValue((pkmn.status == :SLEEP) ? pkmn.statusCount : 3)
           params.setCancelValue(-1)
-		  status = (ids[cmd] == :SLEEP) ? "sleep" : "drowsy"
-          count = pbMessageChooseNumber("\\ts[]" + _INTL("Set {1}'s #{status} count (0-99).", pkmn_name), params)
+          status = (ids[cmd] == :SLEEP) ? "sueño" : "somnolencia"
+          count = pbMessageChooseNumber("\\ts[]" + _INTL("\\ts[]" + _INTL("Indica el contador de #{status} de {1} (0-99).", pkmn_name)), params)
           next if count < 0
           (battler || pkmn).statusCount = count
         when :POISON
-          if pbConfirmMessage("\\ts[]" + _INTL("Make {1} badly poisoned (toxic)?", pkmn_name))
+          if pbConfirmMessage("\\ts[]" + _INTL("¿Hacer que {1} esté gravemente envenenado (toxic)?", pkmn_name))
             if battler
               params = ChooseNumberParams.new
               params.setRange(0, 16)
               params.setDefaultValue(battler.effects[PBEffects::Toxic])
               params.setCancelValue(-1)
               count = pbMessageChooseNumber(
-                "\\ts[]" + _INTL("Set {1}'s toxic count (0-16).", pkmn_name), params
+                "\\ts[]" + _INTL("Indica el contador de tóxico de {1} (0-16).", pkmn_name), params
               )
               next if count < 0
               battler.statusCount = 1

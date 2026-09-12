@@ -248,55 +248,55 @@ end
 #===============================================================================
 # Allows Ally Switch to function like it does in Gen 9 if MECHANICS_GENERATION >= 9.
 #-------------------------------------------------------------------------------
-class Battle::Move::UserSwapsPositionsWithAlly < Battle::Move
-  def pbChangeUsageCounters(user, specialUsage)
-    oldVal = user.effects[PBEffects::ProtectRate]
-    super
-    user.effects[PBEffects::ProtectRate] = oldVal
-  end
+# class Battle::Move::UserSwapsPositionsWithAlly < Battle::Move
+#   def pbChangeUsageCounters(user, specialUsage)
+#     oldVal = user.effects[PBEffects::ProtectRate]
+#     super
+#     user.effects[PBEffects::ProtectRate] = oldVal
+#   end
 
-  def pbMoveFailed?(user, targets)
-    if Settings::MECHANICS_GENERATION >= 9
-      if user.effects[PBEffects::AllySwitch]
-        user.effects[PBEffects::ProtectRate] = 1
-        @battle.pbDisplay(_INTL("But it failed!"))
-        return true
-      end
-      if user.effects[PBEffects::ProtectRate] > 1 &&
-         @battle.pbRandom(user.effects[PBEffects::ProtectRate]) != 0
-        user.effects[PBEffects::ProtectRate] = 1
-        @battle.pbDisplay(_INTL("But it failed!"))
-        return true
-      end
-    end
-    numTargets = 0
-    if !user.effects[PBEffects::Commander]
-      @idxAlly = -1
-      idxUserOwner = @battle.pbGetOwnerIndexFromBattlerIndex(user.index)
-      user.allAllies.each do |b|
-        next if @battle.pbGetOwnerIndexFromBattlerIndex(b.index) != idxUserOwner
-        next if !b.near?(user)
-        next if b.effects[PBEffects::Commander]
-        numTargets += 1
-        @idxAlly = b.index
-      end
-    end
-    if numTargets != 1
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return true
-    end
-    return false
-  end
+#   def pbMoveFailed?(user, targets)
+#     if Settings::MECHANICS_GENERATION >= 9
+#       if user.effects[PBEffects::AllySwitch]
+#         user.effects[PBEffects::ProtectRate] = 1
+#         @battle.pbDisplay(_INTL("But it failed!"))
+#         return true
+#       end
+#       if user.effects[PBEffects::ProtectRate] > 1 &&
+#          @battle.pbRandom(user.effects[PBEffects::ProtectRate]) != 0
+#         user.effects[PBEffects::ProtectRate] = 1
+#         @battle.pbDisplay(_INTL("But it failed!"))
+#         return true
+#       end
+#     end
+#     numTargets = 0
+#     if !user.effects[PBEffects::Commander]
+#       @idxAlly = -1
+#       idxUserOwner = @battle.pbGetOwnerIndexFromBattlerIndex(user.index)
+#       user.allAllies.each do |b|
+#         next if @battle.pbGetOwnerIndexFromBattlerIndex(b.index) != idxUserOwner
+#         next if !b.near?(user)
+#         next if b.effects[PBEffects::Commander]
+#         numTargets += 1
+#         @idxAlly = b.index
+#       end
+#     end
+#     if numTargets != 1
+#       @battle.pbDisplay(_INTL("But it failed!"))
+#       return true
+#     end
+#     return false
+#   end
   
-  alias paldea_pbEffectGeneral pbEffectGeneral
-  def pbEffectGeneral(user)
-    if Settings::MECHANICS_GENERATION >= 9
-      user.effects[PBEffects::AllySwitch] = true
-      user.effects[PBEffects::ProtectRate] *= 3
-    end
-    paldea_pbEffectGeneral(user)
-  end
-end
+#   alias paldea_pbEffectGeneral pbEffectGeneral
+#   def pbEffectGeneral(user)
+#     if Settings::MECHANICS_GENERATION >= 9
+#       user.effects[PBEffects::AllySwitch] = true
+#       user.effects[PBEffects::ProtectRate] *= 3
+#     end
+#     paldea_pbEffectGeneral(user)
+#   end
+# end
 
 #===============================================================================
 # Fling
@@ -506,26 +506,26 @@ end
 #===============================================================================
 # Allows Mirror Herb/Opportunist to copy the stat boosts granted by this move.
 #-------------------------------------------------------------------------------
-class Battle::Move::MaxUserAttackLoseHalfOfTotalHP < Battle::Move
-  def pbEffectGeneral(user)
-    hpLoss = [user.totalhp / 2, 1].max
-    user.pbReduceHP(hpLoss, false, false)
-    if user.hasActiveAbility?(:CONTRARY)
-      user.stages[:ATTACK] = -6
-      user.statsLoweredThisRound = true
-      user.statsDropped = true
-      @battle.pbCommonAnimation("StatDown", user)
-      @battle.pbDisplay(_INTL("{1} cut its own HP and minimized its Attack!", user.pbThis))
-    else
-      user.stages[:ATTACK] = 6
-      user.addSideStatUps(:ATTACK, 6)
-      user.statsRaisedThisRound = true
-      @battle.pbCommonAnimation("StatUp", user)
-      @battle.pbDisplay(_INTL("{1} cut its own HP and maximized its Attack!", user.pbThis))
-    end
-    user.pbItemHPHealCheck
-  end
-end
+# class Battle::Move::MaxUserAttackLoseHalfOfTotalHP < Battle::Move
+#   def pbEffectGeneral(user)
+#     hpLoss = [user.totalhp / 2, 1].max
+#     user.pbReduceHP(hpLoss, false, false)
+#     if user.hasActiveAbility?(:CONTRARY)
+#       user.stages[:ATTACK] = -6
+#       user.statsLoweredThisRound = true
+#       user.statsDropped = true
+#       @battle.pbCommonAnimation("StatDown", user)
+#       @battle.pbDisplay(_INTL("{1} cut its own HP and minimized its Attack!", user.pbThis))
+#     else
+#       user.stages[:ATTACK] = 6
+#       user.addSideStatUps(:ATTACK, 6)
+#       user.statsRaisedThisRound = true
+#       @battle.pbCommonAnimation("StatUp", user)
+#       @battle.pbDisplay(_INTL("{1} cut its own HP and maximized its Attack!", user.pbThis))
+#     end
+#     user.pbItemHPHealCheck
+#   end
+# end
 
 #===============================================================================
 # OHKO moves
@@ -536,7 +536,7 @@ class Battle::Move::OHKO < Battle::Move::FixedDamageMove
   alias paldea_pbAccuracyCheck pbAccuracyCheck
   def pbAccuracyCheck(user, target)
     return false if target.isCommander?
-    return true if target.effects[PBEffects::GlaiveRush] > 0
+    # return true if target.effects[PBEffects::GlaiveRush] > 0
     return paldea_pbAccuracyCheck(user, target)
   end
 end
@@ -550,7 +550,7 @@ class Battle::Move::OHKOIce < Battle::Move::OHKO
   alias paldea_pbAccuracyCheck pbAccuracyCheck
   def pbAccuracyCheck(user, target)
     return false if target.isCommander?
-    return true if target.effects[PBEffects::GlaiveRush] > 0
+    # return true if target.effects[PBEffects::GlaiveRush] > 0
     return paldea_pbAccuracyCheck(user, target)
   end
 end

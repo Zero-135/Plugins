@@ -39,16 +39,16 @@ Battle::AbilityEffects::DamageCalcFromUser.add(:SUPREMEOVERLORD,
   }
 )
 
-Battle::AbilityEffects::OnSwitchIn.add(:SUPREMEOVERLORD,
-  proc { |ability, battler, battle, switch_in|
-    numFainted = [5, battler.num_fainted_allies].min
-    next if numFainted <= 0
-    battle.pbShowAbilitySplash(battler)
-    battle.pbDisplay(_INTL("{1} gained strength from the fallen!", battler.pbThis))
-    battler.effects[PBEffects::SupremeOverlord] = numFainted
-    battle.pbHideAbilitySplash(battler)
-  }
-)
+# Battle::AbilityEffects::OnSwitchIn.add(:SUPREMEOVERLORD,
+#   proc { |ability, battler, battle, switch_in|
+#     numFainted = [5, battler.num_fainted_allies].min
+#     next if numFainted <= 0
+#     battle.pbShowAbilitySplash(battler)
+#     battle.pbDisplay(_INTL("{1} gained strength from the fallen!", battler.pbThis))
+#     battler.effects[PBEffects::SupremeOverlord] = numFainted
+#     battle.pbHideAbilitySplash(battler)
+#   }
+# )
 
 #===============================================================================
 # Mycelium Might
@@ -278,32 +278,32 @@ Battle::AbilityEffects::EndOfRoundEffect.add(:CUDCHEW,
 #===============================================================================
 # Opportunist
 #===============================================================================
-Battle::AbilityEffects::OnOpposingStatGain.add(:OPPORTUNIST,
-  proc { |ability, battler, battle, statUps|
-    showAnim = true
-    battle.pbShowAbilitySplash(battler)
-    statUps.each do |stat, increment|
-	    next if !battler.pbCanRaiseStatStage?(stat, battler)
-      if battler.pbRaiseStatStage(stat, increment, battler, showAnim)
-        showAnim = false
-      end
-    end
-    battle.pbDisplay(_INTL("{1}'s stats won't go any higher!", battler.pbThis)) if showAnim
-    battle.pbHideAbilitySplash(battler)
-    battler.pbItemOpposingStatGainCheck(statUps)
-    # Mirror Herb can trigger off this ability.
-    if !showAnim 
-      opposingStatUps = battle.sideStatUps[battler.idxOwnSide]
-      battle.allOtherSideBattlers(battler.index).each do |b|
-        next if !b || b.fainted?
-        if b.itemActive?
-          b.pbItemOpposingStatGainCheck(opposingStatUps)
-        end
-      end
-      opposingStatUps.clear
-    end
-  }
-)
+# Battle::AbilityEffects::OnOpposingStatGain.add(:OPPORTUNIST,
+#   proc { |ability, battler, battle, statUps|
+#     showAnim = true
+#     battle.pbShowAbilitySplash(battler)
+#     statUps.each do |stat, increment|
+# 	    next if !battler.pbCanRaiseStatStage?(stat, battler)
+#       if battler.pbRaiseStatStage(stat, increment, battler, showAnim)
+#         showAnim = false
+#       end
+#     end
+#     battle.pbDisplay(_INTL("{1}'s stats won't go any higher!", battler.pbThis)) if showAnim
+#     battle.pbHideAbilitySplash(battler)
+#     battler.pbItemOpposingStatGainCheck(statUps)
+#     # Mirror Herb can trigger off this ability.
+#     if !showAnim 
+#       opposingStatUps = battle.sideStatUps[battler.idxOwnSide]
+#       battle.allOtherSideBattlers(battler.index).each do |b|
+#         next if !b || b.fainted?
+#         if b.itemActive?
+#           b.pbItemOpposingStatGainCheck(opposingStatUps)
+#         end
+#       end
+#       opposingStatUps.clear
+#     end
+#   }
+# )
 
 #===============================================================================
 # Costar
@@ -326,58 +326,58 @@ Battle::AbilityEffects::OnSwitchIn.add(:COSTAR,
 #===============================================================================
 # Zero To Hero
 #===============================================================================
-Battle::AbilityEffects::OnSwitchIn.add(:ZEROTOHERO,
-  proc { |ability, battler, battle, switch_in|
-    next if !battler.isSpecies?(:PALAFIN)
-    next if battler.form == 0 || battler.ability_triggered?
-    battle.pbShowAbilitySplash(battler)
-    battle.pbDisplay(_INTL("{1} underwent a heroic transformation!", battler.pbThis))
-    battle.pbHideAbilitySplash(battler)
-    battle.pbSetAbilityTrigger(battler)
-  }
-)
+# Battle::AbilityEffects::OnSwitchIn.add(:ZEROTOHERO,
+#   proc { |ability, battler, battle, switch_in|
+#     next if !battler.isSpecies?(:PALAFIN)
+#     next if battler.form == 0 || battler.ability_triggered?
+#     battle.pbShowAbilitySplash(battler)
+#     battle.pbDisplay(_INTL("{1} underwent a heroic transformation!", battler.pbThis))
+#     battle.pbHideAbilitySplash(battler)
+#     battle.pbSetAbilityTrigger(battler)
+#   }
+# )
 
-Battle::AbilityEffects::OnSwitchOut.add(:ZEROTOHERO,
-  proc { |ability, battler, endOfBattle|
-    next if !battler.isSpecies?(:PALAFIN)
-    next if battler.form == 1 || endOfBattle
-    PBDebug.log("[Ability triggered] #{battler.pbThis}'s #{battler.abilityName}")
-    battler.pbChangeForm(1, "")
-  }
-)
+# Battle::AbilityEffects::OnSwitchOut.add(:ZEROTOHERO,
+#   proc { |ability, battler, endOfBattle|
+#     next if !battler.isSpecies?(:PALAFIN)
+#     next if battler.form == 1 || endOfBattle
+#     PBDebug.log("[Ability triggered] #{battler.pbThis}'s #{battler.abilityName}")
+#     battler.pbChangeForm(1, "")
+#   }
+# )
 
 #===============================================================================
 # Commander
 #===============================================================================
-Battle::AbilityEffects::OnSwitchIn.add(:COMMANDER,
-  proc { |ability, battler, battle, switch_in|
-    next if battler.effects[PBEffects::Commander]
-    next if defined?(battler.dynamax?) && battler.dynamax?
-    showAnim = true
-    battler.allAllies.each{|b|
-      next if !b || !b.near?(battler) || b.fainted?
-      next if battle.choices[b.index][0] == :SwitchOut
-      next if !b.isSpecies?(:DONDOZO)
-      next if b.effects[PBEffects::Commander]
-      next if defined?(b.dynamax?) && b.dynamax?
-      battle.pbShowAbilitySplash(battler)
-      battle.pbClearChoice(battler.index)
-      battle.pbDisplay(_INTL("{1} goes inside the mouth of {2}!", battler.pbThis, b.pbThis(true)))
-      battle.scene.sprites["pokemon_#{battler.index}"].visible = false
-      battle.scene.sprites["shadow_#{battler.index}"].visible = false
-      b.effects[PBEffects::Commander] = [battler.index, battler.form]
-      battler.effects[PBEffects::Commander] = [b.index]
-      [:ATTACK, :DEFENSE, :SPECIAL_ATTACK, :SPECIAL_DEFENSE, :SPEED].each do |stat|
-        next if !b.pbCanRaiseStatStage?(stat, b)
-        if b.pbRaiseStatStage(stat, 2, b, showAnim)
-          showAnim = false
-        end
-      end
-      battle.pbHideAbilitySplash(battler)
-      break
-    }
-  }
-)
+# Battle::AbilityEffects::OnSwitchIn.add(:COMMANDER,
+#   proc { |ability, battler, battle, switch_in|
+#     next if battler.effects[PBEffects::Commander]
+#     next if defined?(battler.dynamax?) && battler.dynamax?
+#     showAnim = true
+#     battler.allAllies.each{|b|
+#       next if !b || !b.near?(battler) || b.fainted?
+#       next if battle.choices[b.index][0] == :SwitchOut
+#       next if !b.isSpecies?(:DONDOZO)
+#       next if b.effects[PBEffects::Commander]
+#       next if defined?(b.dynamax?) && b.dynamax?
+#       battle.pbShowAbilitySplash(battler)
+#       battle.pbClearChoice(battler.index)
+#       battle.pbDisplay(_INTL("{1} goes inside the mouth of {2}!", battler.pbThis, b.pbThis(true)))
+#       battle.scene.sprites["pokemon_#{battler.index}"].visible = false
+#       battle.scene.sprites["shadow_#{battler.index}"].visible = false
+#       b.effects[PBEffects::Commander] = [battler.index, battler.form]
+#       battler.effects[PBEffects::Commander] = [b.index]
+#       [:ATTACK, :DEFENSE, :SPECIAL_ATTACK, :SPECIAL_DEFENSE, :SPEED].each do |stat|
+#         next if !b.pbCanRaiseStatStage?(stat, b)
+#         if b.pbRaiseStatStage(stat, 2, b, showAnim)
+#           showAnim = false
+#         end
+#       end
+#       battle.pbHideAbilitySplash(battler)
+#       break
+#     }
+#   }
+# )
 
 Battle::AbilityEffects::MoveImmunity.add(:COMMANDER,
   proc { |ability, user, target, move, type, battle, show_message|
@@ -453,50 +453,50 @@ Battle::AbilityEffects::DamageCalcFromUser.add(:HADRONENGINE,
 #===============================================================================
 # Protosynthesis, Quark Drive
 #===============================================================================
-Battle::AbilityEffects::OnSwitchIn.add(:PROTOSYNTHESIS,
-  proc { |ability, battler, battle, switch_in|
-    next if battler.effects[PBEffects::Transform]
-    case ability
-    when :PROTOSYNTHESIS then field_check = [:Sun, :HarshSun].include?(battle.pbWeather)
-    when :QUARKDRIVE     then field_check = battle.field.terrain == :Electric
-    end
-    if !field_check && !battler.effects[PBEffects::BoosterEnergy] && battler.effects[PBEffects::ParadoxStat]
-      battle.pbDisplay(_INTL("The effects of {1}'s {2} wore off!", battler.pbThis(true), battler.abilityName))
-      battler.effects[PBEffects::ParadoxStat] = nil
-    end
-    next if battler.effects[PBEffects::ParadoxStat]
-    next if !field_check && battler.item != :BOOSTERENERGY
-    highestStat = nil
-    highestStatVal = 0
-    stageMul = [2, 2, 2, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8]
-    stageDiv = [8, 7, 6, 5, 4, 3, 2, 2, 2, 2, 2, 2, 2]
-    battler.plainStats.each do |stat, val|
-      stage = battler.stages[stat] + 6
-      realStat = (val.to_f * stageMul[stage] / stageDiv[stage]).floor
-      if realStat > highestStatVal
-        highestStatVal = realStat 
-        highestStat = stat
-      end
-    end
-    if highestStat
-      battle.pbShowAbilitySplash(battler)
-      if field_check
-        case ability
-        when :PROTOSYNTHESIS then cause = "harsh sunlight"
-        when :QUARKDRIVE     then cause = "Electric Terrain"
-        end
-        battle.pbDisplay(_INTL("The #{cause} activated {1}'s {2}!", battler.pbThis(true), battler.abilityName))
-      elsif battler.item_id == :BOOSTERENERGY
-        battler.effects[PBEffects::BoosterEnergy] = true
-        battle.pbDisplay(_INTL("{1} used its {2} to activate its {3}!", battler.pbThis, battler.itemName, battler.abilityName))
-        battler.pbHeldItemTriggered(battler.item)
-      end
-      battler.effects[PBEffects::ParadoxStat] = highestStat
-      battle.pbDisplay(_INTL("{1}'s {2} was heightened!", battler.pbThis, GameData::Stat.get(highestStat).name))
-      battle.pbHideAbilitySplash(battler)
-    end
-  }
-)
+# Battle::AbilityEffects::OnSwitchIn.add(:PROTOSYNTHESIS,
+#   proc { |ability, battler, battle, switch_in|
+#     next if battler.effects[PBEffects::Transform]
+#     case ability
+#     when :PROTOSYNTHESIS then field_check = [:Sun, :HarshSun].include?(battle.pbWeather)
+#     when :QUARKDRIVE     then field_check = battle.field.terrain == :Electric
+#     end
+#     if !field_check && !battler.effects[PBEffects::BoosterEnergy] && battler.effects[PBEffects::ParadoxStat]
+#       battle.pbDisplay(_INTL("The effects of {1}'s {2} wore off!", battler.pbThis(true), battler.abilityName))
+#       battler.effects[PBEffects::ParadoxStat] = nil
+#     end
+#     next if battler.effects[PBEffects::ParadoxStat]
+#     next if !field_check && battler.item != :BOOSTERENERGY
+#     highestStat = nil
+#     highestStatVal = 0
+#     stageMul = [2, 2, 2, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8]
+#     stageDiv = [8, 7, 6, 5, 4, 3, 2, 2, 2, 2, 2, 2, 2]
+#     battler.plainStats.each do |stat, val|
+#       stage = battler.stages[stat] + 6
+#       realStat = (val.to_f * stageMul[stage] / stageDiv[stage]).floor
+#       if realStat > highestStatVal
+#         highestStatVal = realStat 
+#         highestStat = stat
+#       end
+#     end
+#     if highestStat
+#       battle.pbShowAbilitySplash(battler)
+#       if field_check
+#         case ability
+#         when :PROTOSYNTHESIS then cause = "harsh sunlight"
+#         when :QUARKDRIVE     then cause = "Electric Terrain"
+#         end
+#         battle.pbDisplay(_INTL("The #{cause} activated {1}'s {2}!", battler.pbThis(true), battler.abilityName))
+#       elsif battler.item_id == :BOOSTERENERGY
+#         battler.effects[PBEffects::BoosterEnergy] = true
+#         battle.pbDisplay(_INTL("{1} used its {2} to activate its {3}!", battler.pbThis, battler.itemName, battler.abilityName))
+#         battler.pbHeldItemTriggered(battler.item)
+#       end
+#       battler.effects[PBEffects::ParadoxStat] = highestStat
+#       battle.pbDisplay(_INTL("{1}'s {2} was heightened!", battler.pbThis, GameData::Stat.get(highestStat).name))
+#       battle.pbHideAbilitySplash(battler)
+#     end
+#   }
+# )
 
 Battle::AbilityEffects::OnSwitchIn.copy(:PROTOSYNTHESIS, :QUARKDRIVE)
 

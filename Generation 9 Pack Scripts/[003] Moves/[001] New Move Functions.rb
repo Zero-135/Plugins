@@ -313,26 +313,26 @@ end
 #===============================================================================
 # Power is increased by 50 for each time a teammate fainted this battle.
 #-------------------------------------------------------------------------------
-class Battle::Move::IncreasePowerEachFaintedAlly < Battle::Move
-  def pbBaseDamage(baseDmg, user, target)
-    numFainted = user.num_fainted_allies
-    return baseDmg if numFainted <= 0
-    baseDmg += 50 * numFainted
-    return baseDmg
-  end
-end
+# class Battle::Move::IncreasePowerEachFaintedAlly < Battle::Move
+#   def pbBaseDamage(baseDmg, user, target)
+#     numFainted = user.num_fainted_allies
+#     return baseDmg if numFainted <= 0
+#     baseDmg += 50 * numFainted
+#     return baseDmg
+#   end
+# end
 
 #===============================================================================
 # Rage Fist
 #===============================================================================
 # Power is increased by 50 for each time the user has been hit this battle.
 #-------------------------------------------------------------------------------
-class Battle::Move::IncreasePowerEachTimeHit < Battle::Move
-  def pbBaseDamage(baseDmg, user, target)
-    bonus = 50 * user.num_times_hit
-    return [baseDmg + bonus, 350].min
-  end
-end
+# class Battle::Move::IncreasePowerEachTimeHit < Battle::Move
+#   def pbBaseDamage(baseDmg, user, target)
+#     bonus = 50 * user.num_times_hit
+#     return [baseDmg + bonus, 350].min
+#   end
+# end
 
 #===============================================================================
 # Collision Course, Electro Drift
@@ -401,22 +401,22 @@ end
 #===============================================================================
 # The user becomes vulnerable to moves until it uses its next move.
 #-------------------------------------------------------------------------------
-class Battle::Move::UserVulnerableUntilNextAction < Battle::Move
-  def pbEffectWhenDealingDamage(user, target)
-    user.effects[PBEffects::GlaiveRush] = 2
-  end
-end
+# class Battle::Move::UserVulnerableUntilNextAction < Battle::Move
+#   def pbEffectWhenDealingDamage(user, target)
+#     user.effects[PBEffects::GlaiveRush] = 2
+#   end
+# end
 
 #===============================================================================
 # Gigaton Hammer, Blood Moon
 #===============================================================================
 # This move becomes unselectable if you try to use it on consecutive turns.
 #-------------------------------------------------------------------------------
-class Battle::Move::CantSelectConsecutiveTurns < Battle::Move
-  def pbEffectWhenDealingDamage(user, target)
-    user.effects[PBEffects::SuccessiveMove] = @id
-  end
-end
+# class Battle::Move::CantSelectConsecutiveTurns < Battle::Move
+#   def pbEffectWhenDealingDamage(user, target)
+#     user.effects[PBEffects::SuccessiveMove] = @id
+#   end
+# end
 
 #===============================================================================
 # Make it Rain

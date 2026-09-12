@@ -436,12 +436,12 @@ Battle::AI::Handlers::GeneralMoveScore.add(:protect_after_glaive_rush,
 #===============================================================================
 # Gigaton Hammer
 #===============================================================================
-Battle::AI::Handlers::MoveFailureCheck.add("CantSelectConsecutiveTurns",
-  proc { |move, user, ai, battle|
-    next true if user.effects[PBEffects::SuccessiveMove] == @id
-    next false
-  }
-)
+# Battle::AI::Handlers::MoveFailureCheck.add("CantSelectConsecutiveTurns",
+#   proc { |move, user, ai, battle|
+#     next true if user.effects[PBEffects::SuccessiveMove] == @id
+#     next false
+#   }
+# )
 Battle::AI::Handlers::MoveEffectAgainstTargetScore.add("CantSelectConsecutiveTurns",
   proc { |score, move, user, target, ai, battle|
     if user.battler.hasActiveItem?([:CHOICEBAND, :CHOICESPECS, :CHOICESCARF]) ||

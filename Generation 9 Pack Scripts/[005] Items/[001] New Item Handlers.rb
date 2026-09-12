@@ -5,25 +5,25 @@
 ################################################################################
 
 
-module GameData
-  class Item
-    alias paldea_unlosable? unlosable?
-    def unlosable?(species, ability)
-      combos = {
-        :DIALGA   => [:ADAMANTCRYSTAL],
-        :PALKIA   => [:LUSTROUSGLOBE],
-        :GIRATINA => [:GRISEOUSCORE],
-        :ARCEUS   => [:BLANKPLATE, :LEGENDPLATE],
-		:OGERPON  => [:WELLSPRINGMASK, :HEARTHFLAMEMASK, :CORNERSTONEMASK]
-      }
-      return true if combos[species]&.include?(@id)
-      return true if @id == :BOOSTERENERGY &&
-                     [:PROTOSYNTHESIS, :QUARKDRIVE].include?(ability) &&
-                     GameData::Species.get(species).has_flag?("Paradox")
-      return paldea_unlosable?(species, ability)
-    end
-  end
-end
+# module GameData
+#   class Item
+#     alias paldea_unlosable? unlosable?
+#     def unlosable?(species, ability)
+#       combos = {
+#         :DIALGA   => [:ADAMANTCRYSTAL],
+#         :PALKIA   => [:LUSTROUSGLOBE],
+#         :GIRATINA => [:GRISEOUSCORE],
+#         :ARCEUS   => [:BLANKPLATE, :LEGENDPLATE],
+# 		    :OGERPON  => [:WELLSPRINGMASK, :HEARTHFLAMEMASK, :CORNERSTONEMASK]
+#       }
+#       return true if combos[species]&.include?(@id)
+#       return true if @id == :BOOSTERENERGY &&
+#                      [:PROTOSYNTHESIS, :QUARKDRIVE].include?(ability) &&
+#                      GameData::Species.get(species).has_flag?("Paradox")
+#       return paldea_unlosable?(species, ability)
+#     end
+#   end
+# end
 
 
 ################################################################################
@@ -198,22 +198,22 @@ Battle::ItemEffects::StatLossImmunity.add(:CLEARAMULET,
 #===============================================================================
 # Mirror Herb
 #===============================================================================
-Battle::ItemEffects::OnOpposingStatGain.add(:MIRRORHERB,
-  proc { |item, battler, battle, statUps, forced|
-    showAnim = true
-    battler.mirrorHerbUsed = true
-    statUps.each do |stat, increment|
-      next if !battler.pbCanRaiseStatStage?(stat, battler)
-        if battler.pbRaiseStatStage(stat, increment, battler, showAnim)
-        showAnim = false
-      end
-    end
-    battler.mirrorHerbUsed = false
-    next false if showAnim
-    itemName = GameData::Item.get(item).name
-    PBDebug.log("[Item triggered] #{battler.pbThis}'s #{itemName}") if forced
-    battle.pbCommonAnimation("UseItem", battler) if !forced
-    battle.pbDisplay(_INTL("{1} used its {2} to mirror its opponent's stat changes!", battler.pbThis, itemName))
-    next true
-  }
-)
+# Battle::ItemEffects::OnOpposingStatGain.add(:MIRRORHERB,
+#   proc { |item, battler, battle, statUps, forced|
+#     showAnim = true
+#     battler.mirrorHerbUsed = true
+#     statUps.each do |stat, increment|
+#       next if !battler.pbCanRaiseStatStage?(stat, battler)
+#         if battler.pbRaiseStatStage(stat, increment, battler, showAnim)
+#           showAnim = false
+#         end
+#     end
+#     battler.mirrorHerbUsed = false
+#     next false if showAnim
+#     itemName = GameData::Item.get(item).name
+#     PBDebug.log("[Item triggered] #{battler.pbThis}'s #{itemName}") if forced
+#     battle.pbCommonAnimation("UseItem", battler) if !forced
+#     battle.pbDisplay(_INTL("{1} used its {2} to mirror its opponent's stat changes!", battler.pbThis, itemName))
+#     next true
+#   }
+# )

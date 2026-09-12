@@ -9,22 +9,22 @@
 #===============================================================================
 # Supersweet Syrup
 #===============================================================================
-Battle::AbilityEffects::OnSwitchIn.add(:SUPERSWEETSYRUP,
-  proc { |ability, battler, battle, switch_in|
-    next if battler.ability_triggered?
-    battle.pbShowAbilitySplash(battler)
-    battle.pbDisplay(_INTL("A supersweet aroma is wafting from the syrup covering {1}!", battler.pbThis(true)))
-    battle.allOtherSideBattlers(battler.index).each do |b|
-      next if !b.near?(battler) || b.fainted?
-      if b.itemActive? && !b.hasActiveAbility?(:CONTRARY) && b.effects[PBEffects::Substitute] == 0
-        next if Battle::ItemEffects.triggerStatLossImmunity(b.item, b, :EVASION, battle, true)
-      end
-      b.pbLowerStatStageByAbility(:EVASION, 1, battler, false)
-    end
-    battle.pbHideAbilitySplash(battler)
-    battle.pbSetAbilityTrigger(battler)
-  }
-)
+# Battle::AbilityEffects::OnSwitchIn.add(:SUPERSWEETSYRUP,
+#   proc { |ability, battler, battle, switch_in|
+#     next if battler.ability_triggered?
+#     battle.pbShowAbilitySplash(battler)
+#     battle.pbDisplay(_INTL("A supersweet aroma is wafting from the syrup covering {1}!", battler.pbThis(true)))
+#     battle.allOtherSideBattlers(battler.index).each do |b|
+#       next if !b.near?(battler) || b.fainted?
+#       if b.itemActive? && !b.hasActiveAbility?(:CONTRARY) && b.effects[PBEffects::Substitute] == 0
+#         next if Battle::ItemEffects.triggerStatLossImmunity(b.item, b, :EVASION, battle, true)
+#       end
+#       b.pbLowerStatStageByAbility(:EVASION, 1, battler, false)
+#     end
+#     battle.pbHideAbilitySplash(battler)
+#     battle.pbSetAbilityTrigger(battler)
+#   }
+# )
 
 #===============================================================================
 # Hospitality
@@ -128,16 +128,16 @@ Battle::AbilityEffects::OnSwitchIn.add(:EMBODYASPECT_3,
 #===============================================================================
 # Tera Shell
 #===============================================================================
-Battle::AbilityEffects::ModifyTypeEffectiveness.add(:TERASHELL,
-  proc { |ability, user, target, move, battle, effectiveness|
-    next if !move.damagingMove?
-    next if user.hasMoldBreaker?
-    next if target.hp < target.totalhp
-    next if effectiveness < Effectiveness::NORMAL_EFFECTIVE_MULTIPLIER
-    target.damageState.terashell = true
-    next Effectiveness::NOT_VERY_EFFECTIVE_MULTIPLIER
-  }
-)
+# Battle::AbilityEffects::ModifyTypeEffectiveness.add(:TERASHELL,
+#   proc { |ability, user, target, move, battle, effectiveness|
+#     next if !move.damagingMove?
+#     next if user.hasMoldBreaker?
+#     next if target.hp < target.totalhp
+#     next if effectiveness < Effectiveness::NORMAL_EFFECTIVE_MULTIPLIER
+#     target.damageState.terashell = true
+#     next Effectiveness::NOT_VERY_EFFECTIVE_MULTIPLIER
+#   }
+# )
 
 Battle::AbilityEffects::OnMoveSuccessCheck.add(:TERASHELL,
   proc { |ability, user, target, move, battle|
@@ -151,56 +151,56 @@ Battle::AbilityEffects::OnMoveSuccessCheck.add(:TERASHELL,
 #===============================================================================
 # Teraform Zero
 #===============================================================================
-Battle::AbilityEffects::OnSwitchIn.add(:TERAFORMZERO,
-  proc { |ability, battler, battle, switch_in|
-    next if battler.ability_triggered?
-    battle.pbSetAbilityTrigger(battler)
-    weather = battle.field.weather
-    terrain = battle.field.terrain
-    next if weather == :None && terrain == :None
-    showSplash = false
-    if weather != :None && battle.field.defaultWeather == :None
-	  showSplash = true
-      battle.pbShowAbilitySplash(battler)
-      battle.field.weather = :None
-      battle.field.weatherDuration = 0
-      case weather
-      when :Sun         then battle.pbDisplay(_INTL("The sunlight faded."))
-      when :Rain        then battle.pbDisplay(_INTL("The rain stopped."))
-      when :Sandstorm   then battle.pbDisplay(_INTL("The sandstorm subsided."))
-      when :Hail
-        case Settings::HAIL_WEATHER_TYPE
-        when 0 then battle.pbDisplay(_INTL("The hail stopped."))
-        when 1 then battle.pbDisplay(_INTL("The snow stopped."))
-        when 2 then battle.pbDisplay(_INTL("The hailstorm ended."))
-        end
-      when :HarshSun    then battle.pbDisplay(_INTL("The harsh sunlight faded!"))
-      when :HeavyRain   then battle.pbDisplay(_INTL("The heavy rain has lifted!"))
-      when :StrongWinds then battle.pbDisplay(_INTL("The mysterious air current has dissipated!"))
-      else
-        battle.pbDisplay(_INTL("The weather returned to normal."))
-      end
-    end
-    if terrain != :None && battle.field.defaultTerrain == :None
-      battle.pbShowAbilitySplash(battler) if !showSplash
-      battle.field.terrain = :None
-      battle.field.terrainDuration = 0
-      case terrain
-      when :Electric then battle.pbDisplay(_INTL("The electric current disappeared from the battlefield!"))
-      when :Grassy   then battle.pbDisplay(_INTL("The grass disappeared from the battlefield!"))
-      when :Psychic  then battle.pbDisplay(_INTL("The mist disappeared from the battlefield!"))
-      when :Misty    then battle.pbDisplay(_INTL("The weirdness disappeared from the battlefield!"))
-      else
-        battle.pbDisplay(_INTL("The battlefield returned to normal."))
-      end
-    end
-    next if !showSplash
-    battle.pbHideAbilitySplash(battler)
-    battle.allBattlers.each { |b| b.pbCheckFormOnWeatherChange }
-    battle.allBattlers.each { |b| b.pbAbilityOnTerrainChange }
-    battle.allBattlers.each { |b| b.pbItemTerrainStatBoostCheck }
-  }
-)
+# Battle::AbilityEffects::OnSwitchIn.add(:TERAFORMZERO,
+#   proc { |ability, battler, battle, switch_in|
+#     next if battler.ability_triggered?
+#     battle.pbSetAbilityTrigger(battler)
+#     weather = battle.field.weather
+#     terrain = battle.field.terrain
+#     next if weather == :None && terrain == :None
+#     showSplash = false
+#     if weather != :None && battle.field.defaultWeather == :None
+# 	  showSplash = true
+#       battle.pbShowAbilitySplash(battler)
+#       battle.field.weather = :None
+#       battle.field.weatherDuration = 0
+#       case weather
+#       when :Sun         then battle.pbDisplay(_INTL("The sunlight faded."))
+#       when :Rain        then battle.pbDisplay(_INTL("The rain stopped."))
+#       when :Sandstorm   then battle.pbDisplay(_INTL("The sandstorm subsided."))
+#       when :Hail
+#         case Settings::HAIL_WEATHER_TYPE
+#         when 0 then battle.pbDisplay(_INTL("The hail stopped."))
+#         when 1 then battle.pbDisplay(_INTL("The snow stopped."))
+#         when 2 then battle.pbDisplay(_INTL("The hailstorm ended."))
+#         end
+#       when :HarshSun    then battle.pbDisplay(_INTL("The harsh sunlight faded!"))
+#       when :HeavyRain   then battle.pbDisplay(_INTL("The heavy rain has lifted!"))
+#       when :StrongWinds then battle.pbDisplay(_INTL("The mysterious air current has dissipated!"))
+#       else
+#         battle.pbDisplay(_INTL("The weather returned to normal."))
+#       end
+#     end
+#     if terrain != :None && battle.field.defaultTerrain == :None
+#       battle.pbShowAbilitySplash(battler) if !showSplash
+#       battle.field.terrain = :None
+#       battle.field.terrainDuration = 0
+#       case terrain
+#       when :Electric then battle.pbDisplay(_INTL("The electric current disappeared from the battlefield!"))
+#       when :Grassy   then battle.pbDisplay(_INTL("The grass disappeared from the battlefield!"))
+#       when :Psychic  then battle.pbDisplay(_INTL("The mist disappeared from the battlefield!"))
+#       when :Misty    then battle.pbDisplay(_INTL("The weirdness disappeared from the battlefield!"))
+#       else
+#         battle.pbDisplay(_INTL("The battlefield returned to normal."))
+#       end
+#     end
+#     next if !showSplash
+#     battle.pbHideAbilitySplash(battler)
+#     battle.allBattlers.each { |b| b.pbCheckFormOnWeatherChange }
+#     battle.allBattlers.each { |b| b.pbAbilityOnTerrainChange }
+#     battle.allBattlers.each { |b| b.pbItemTerrainStatBoostCheck }
+#   }
+# )
 
 #===============================================================================
 # Poison Puppeteer

@@ -487,50 +487,50 @@ Battle::AbilityEffects::OnSwitchIn.add(:INTIMIDATE,
 #===============================================================================
 # Allows Mirror Herb/Opportunist to copy the stat boosts granted by this ability.
 #-------------------------------------------------------------------------------
-Battle::AbilityEffects::OnBeingHit.add(:ANGERPOINT,
-  proc { |ability, user, target, move, battle|
-    next if !target.damageState.critical
-    next if !target.pbCanRaiseStatStage?(:ATTACK, target)
-    battle.pbShowAbilitySplash(target)
-    target.stages[:ATTACK] = 6
-    target.addSideStatUps(:ATTACK, 6)
-    target.statsRaisedThisRound = true
-    battle.pbCommonAnimation("StatUp", target)
-    if Battle::Scene::USE_ABILITY_SPLASH
-      battle.pbDisplay(_INTL("{1} maxed its {2}!", target.pbThis, GameData::Stat.get(:ATTACK).name))
-    else
-      battle.pbDisplay(_INTL("{1}'s {2} maxed its {3}!",
-         target.pbThis, target.abilityName, GameData::Stat.get(:ATTACK).name))
-    end
-    battle.pbHideAbilitySplash(target)
-  }
-)
+# Battle::AbilityEffects::OnBeingHit.add(:ANGERPOINT,
+#   proc { |ability, user, target, move, battle|
+#     next if !target.damageState.critical
+#     next if !target.pbCanRaiseStatStage?(:ATTACK, target)
+#     battle.pbShowAbilitySplash(target)
+#     target.stages[:ATTACK] = 6
+#     target.addSideStatUps(:ATTACK, 6)
+#     target.statsRaisedThisRound = true
+#     battle.pbCommonAnimation("StatUp", target)
+#     if Battle::Scene::USE_ABILITY_SPLASH
+#       battle.pbDisplay(_INTL("{1} maxed its {2}!", target.pbThis, GameData::Stat.get(:ATTACK).name))
+#     else
+#       battle.pbDisplay(_INTL("{1}'s {2} maxed its {3}!",
+#          target.pbThis, target.abilityName, GameData::Stat.get(:ATTACK).name))
+#     end
+#     battle.pbHideAbilitySplash(target)
+#   }
+# )
 
 #===============================================================================
 # Dauntless Shield
 #===============================================================================
 # Adds once-per-battle check.
 #-------------------------------------------------------------------------------
-Battle::AbilityEffects::OnSwitchIn.add(:DAUNTLESSSHIELD,
-  proc { |ability, battler, battle, switch_in|
-    next if Settings::MECHANICS_GENERATION >= 9 && battler.ability_triggered?
-    battler.pbRaiseStatStageByAbility(:DEFENSE, 1, battler)
-    battle.pbSetAbilityTrigger(battler)
-  }
-)
+# Battle::AbilityEffects::OnSwitchIn.add(:DAUNTLESSSHIELD,
+#   proc { |ability, battler, battle, switch_in|
+#     next if Settings::MECHANICS_GENERATION >= 9 && battler.ability_triggered?
+#     battler.pbRaiseStatStageByAbility(:DEFENSE, 1, battler)
+#     battle.pbSetAbilityTrigger(battler)
+#   }
+# )
 
 #===============================================================================
 # Intrepid Sword
 #===============================================================================
 # Adds once-per-battle check.
 #-------------------------------------------------------------------------------
-Battle::AbilityEffects::OnSwitchIn.add(:INTREPIDSWORD,
-  proc { |ability, battler, battle, switch_in|
-    next if Settings::MECHANICS_GENERATION >= 9 && battler.ability_triggered?
-    battler.pbRaiseStatStageByAbility(:ATTACK, 1, battler)
-    battle.pbSetAbilityTrigger(battler)
-  }
-)
+# Battle::AbilityEffects::OnSwitchIn.add(:INTREPIDSWORD,
+#   proc { |ability, battler, battle, switch_in|
+#     next if Settings::MECHANICS_GENERATION >= 9 && battler.ability_triggered?
+#     battler.pbRaiseStatStageByAbility(:ATTACK, 1, battler)
+#     battle.pbSetAbilityTrigger(battler)
+#   }
+# )
 
 #===============================================================================
 # Protean, Libero
